@@ -193,6 +193,27 @@
     playTone(150, now + 0.08, 0.22, 0.025, 'sine');
   }
 
+  // 포인터를 지나는 60도 경계마다 짧은 기계식 클릭음을 재생합니다.
+  // 회전이 빨라지거나 느려지는 속도에 맞춰 클릭 간격도 자연스럽게 변합니다.
+  function playSpinTick() {
+    const audio = getAudioContext();
+    if (!audio) return;
+
+    const now = audio.currentTime;
+    const oscillator = audio.createOscillator();
+    const gain = audio.createGain();
+    oscillator.type = 'square';
+    oscillator.frequency.setValueAtTime(1180, now);
+    oscillator.frequency.exponentialRampToValueAtTime(520, now + 0.026);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.022, now + 0.003);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.038);
+    oscillator.connect(gain);
+    gain.connect(audio.destination);
+    oscillator.start(now);
+    oscillator.stop(now + 0.045);
+  }
+
   function playResultSound(index) {
     if (!soundEnabled) return;
     const audio = getAudioContext();
@@ -233,6 +254,7 @@
     const delta = (desired - currentMod + 360) % 360;
     const targetRotation = rotation + FULL_TURNS * 360 + delta;
     const startedAt = performance.now();
+    let lastTickBoundary = Math.floor(startRotation / 60);
 
     setSpinningUi(true);
     draw();
@@ -243,6 +265,14 @@
       const elapsed = Math.min(1, (now - startedAt) / SPIN_DURATION_MS);
       const eased = 1 - Math.pow(1 - elapsed, 4);
       rotation = startRotation + (targetRotation - startRotation) * eased;
+
+      // 룰렛의 섹터 경계가 고정 포인터를 통과할 때마다 틱 소리를 냅니다.
+      const tickBoundary = Math.floor(rotation / 60);
+      if (tickBoundary > lastTickBoundary) {
+        // 프레임이 잠시 멈췄더라도 한 프레임에서 소리가 몰리지 않도록 한 번만 재생합니다.
+        playSpinTick();
+        lastTickBoundary = tickBoundary;
+      }
 
       if (elapsed >= 1) {
         rotation = ((targetRotation % 360) + 360) % 360;
