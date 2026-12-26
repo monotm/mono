@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050505">
+  <meta name="description" content="도·개·걸·윷·모·빽도 결과를 뽑는 6각 별 윷 룰렛">
+  <title>윷 별 - YUT STAR</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <div>
+          <h1>윷 별 <span>YUT STAR</span></h1>
+          <p>6각 별 윷 룰렛</p>
+        </div>
+      </div>
+      <div class="mode-control" role="group" aria-label="확률 모드">
+        <button class="mode-button active" id="real-mode" type="button" aria-pressed="true">실제 윷</button>
+        <button class="mode-button" id="fair-mode" type="button" aria-pressed="false">공평</button>
+      </div>
+    </header>
+
+    <section class="wheel-panel" aria-label="윷 룰렛">
+      <canvas id="wheel" aria-label="도, 개, 걸, 윷, 모, 빽도 중 하나를 선택하는 회전 룰렛"></canvas>
+      <div class="wheel-hint" id="wheel-hint">SPACE 또는 가운데를 눌러 던지세요</div>
+    </section>
+
+    <section class="result-panel" aria-live="polite" aria-atomic="true">
+      <div class="result-copy">
+        <div class="result-label" id="result-label">준비</div>
+        <div class="result-move" id="result-move">던지기를 눌러 시작하세요</div>
+      </div>
+      <button class="throw-button" id="throw-button" type="button">
+        <span class="throw-icon" aria-hidden="true">↻</span>
+        <span>던지기 <kbd>SPACE</kbd></span>
+      </button>
+    </section>
+
+    <footer class="footer-bar">
+      <span id="mode-description">실제 윷 확률</span>
+      <button class="sound-button" id="sound-button" type="button" aria-pressed="true" title="효과음 켜기/끄기">
+        <span id="sound-icon" aria-hidden="true">♫</span>
+        <span id="sound-text">효과음 켜짐</span>
+      </button>
+    </footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
