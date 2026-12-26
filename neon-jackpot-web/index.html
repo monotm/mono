@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#100c20">
+  <meta name="description" content="브라우저에서 즐기는 레트로 아케이드 슬롯 머신 게임">
+  <title>NEON JACKPOT — Arcade Slot</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="page-shell">
+    <header class="topbar">
+      <div class="brand-mark"><span class="brand-dot"></span> PIXEL ARCADE</div>
+      <div class="topbar-right"><span class="demo-tag">FREE PLAY</span><button class="icon-button" id="soundToggle" type="button" aria-label="사운드 켜기" title="사운드 켜기">♫</button></div>
+    </header>
+
+    <section class="machine" aria-label="네온 잭팟 슬롯 머신">
+      <div class="machine-light light-left"></div>
+      <div class="machine-light light-right"></div>
+      <div class="machine-inner">
+        <div class="machine-heading">
+          <p class="eyebrow">LUCKY • SPIN • WIN</p>
+          <h1>NEON <span>JACKPOT</span></h1>
+          <div class="heading-underline"></div>
+        </div>
+
+        <div class="status-strip led-board" aria-label="LED 점수판">
+          <div class="status-cell credit-cell"><span class="status-label">CREDIT</span><strong id="credits">100</strong></div>
+          <div class="status-cell bet-cell"><span class="status-label">BET</span><strong id="bet">1</strong></div>
+          <div class="status-cell win-cell"><span class="status-label">WIN</span><strong id="lastWin">0</strong></div>
+          <div class="status-cell best-cell"><span class="status-label">BEST</span><strong id="best">100</strong></div>
+        </div>
+
+        <div class="reel-frame" id="reelFrame">
+          <div class="reel-topline"><span>★</span> LUCKY LINE <span>★</span></div>
+          <div class="reels" aria-label="슬롯 릴">
+            <div class="reel" id="reel0"><div class="reel-symbol">🍒</div></div>
+            <div class="reel" id="reel1"><div class="reel-symbol">🔔</div></div>
+            <div class="reel" id="reel2"><div class="reel-symbol">7️⃣</div></div>
+          </div>
+          <div class="payline"><span>▶</span><b>WIN LINE</b><span>◀</span></div>
+          <div class="reel-bottomline">777 &nbsp; • &nbsp; BAR &nbsp; • &nbsp; ★★★</div>
+        </div>
+
+        <div class="message-panel" aria-live="polite">
+          <span class="message-indicator"></span>
+          <p id="message">행운을 시험해 보세요!</p>
+        </div>
+
+        <div class="controls">
+          <div class="bet-controls">
+            <button class="control-button secondary" id="betDown" type="button" aria-label="베팅 줄이기">−</button>
+            <div class="bet-caption"><span>BET</span><small>코인</small></div>
+            <button class="control-button secondary" id="betUp" type="button" aria-label="베팅 올리기">+</button>
+          </div>
+          <button class="spin-button" id="spinButton" type="button">
+            <span class="spin-star">✦</span><span class="spin-label">SPIN</span><small>시작</small>
+          </button>
+          <button class="control-button coin-button" id="coinButton" type="button"><span>＋</span><b>COIN</b><small>+100</small></button>
+        </div>
+
+        <div class="lever-row">
+          <div class="lever-copy"><b>ARCADE LEVER</b><small>레버를 당겨 릴을 회전시키세요</small></div>
+          <button class="lever-button" id="leverButton" type="button" aria-label="레버를 당겨 슬롯 회전" title="레버를 당겨 슬롯 회전">
+            <span class="lever-base"></span>
+            <span class="lever-arm"><span class="lever-rod"></span><span class="lever-knob"></span></span>
+          </button>
+          <span class="lever-status" id="leverStatus">READY</span>
+        </div>
+
+        <div class="machine-footer"><span>INSERT COIN TO CONTINUE</span><span class="footer-lights">● ● ●</span></div>
+      </div>
+    </section>
+
+    <section class="lower-panel">
+      <div class="panel-heading"><div><span class="section-kicker">HOW TO PLAY</span><h2>게임 방법</h2></div><span class="tiny-chip">NO REAL MONEY</span></div>
+      <div class="howto-grid">
+        <div class="howto-item"><span class="howto-number">01</span><div><b>BET 선택</b><p>− / + 버튼으로 베팅 코인을 정하세요.</p></div></div>
+        <div class="howto-item"><span class="howto-number">02</span><div><b>SPIN 시작</b><p>SPIN을 눌러 릴을 회전시키세요.</p></div></div>
+        <div class="howto-item"><span class="howto-number">03</span><div><b>레버 당기기</b><p>오른쪽 레버를 당겨서도 회전할 수 있습니다.</p></div></div>
+      </div>
+      <div class="paytable-wrap">
+        <div class="paytable-title"><h3>PAY TABLE</h3><span>중앙 라인 기준 · 베팅 배수</span></div>
+        <div class="paytable" id="paytable">
+          <div class="pay-row"><span class="pay-symbol">7️⃣ 7️⃣ 7️⃣</span><b>×100</b><span>JACKPOT</span></div>
+          <div class="pay-row"><span class="pay-symbol">💎 💎 💎</span><b>×50</b><span>DIAMOND</span></div>
+          <div class="pay-row"><span class="pay-symbol">▰ ▰ ▰</span><b>×25</b><span>BAR</span></div>
+          <div class="pay-row"><span class="pay-symbol">🔔 🔔 🔔</span><b>×15</b><span>BELL</span></div>
+          <div class="pay-row"><span class="pay-symbol">🍒 🍒 🍒</span><b>×10</b><span>CHERRY</span></div>
+          <div class="pay-row"><span class="pay-symbol">🍋 🍋 🍋</span><b>×5</b><span>LEMON</span></div>
+          <div class="pay-row"><span class="pay-symbol">🍒 🍒 ·</span><b>×2</b><span>2 CHERRIES</span></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="page-footer">NEON JACKPOT <span>•</span> 브라우저 저장 기능으로 크레딧과 최고 기록을 보관합니다.</footer>
+  </main>
+  <div class="win-flash" id="winFlash" aria-hidden="true"></div>
+  <section class="jackpot-overlay" id="jackpotOverlay" role="dialog" aria-modal="true" aria-labelledby="jackpotTitle" aria-hidden="true">
+    <div class="jackpot-rays" aria-hidden="true"></div>
+    <div class="jackpot-confetti" aria-hidden="true"></div>
+    <div class="jackpot-content">
+      <span class="jackpot-topline">★ ★ ★ &nbsp; MEGA WIN &nbsp; ★ ★ ★</span>
+      <h2 id="jackpotTitle">JACKPOT</h2>
+      <strong class="jackpot-sevens">777</strong>
+      <p class="jackpot-congrats">최고의 행운이 찾아왔습니다!</p>
+      <p class="jackpot-prize" id="jackpotPrize">+100 코인</p>
+      <button class="jackpot-continue" id="jackpotClose" type="button">CONTINUE</button>
+    </div>
+  </section>
+  <script src="game.js"></script>
+</body>
+</html>
