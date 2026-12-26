@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#101522" />
+<title>랜덤 주사위 놀이</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #101522;
+    --panel: rgba(24, 33, 52, .88);
+    --line: rgba(255,255,255,.12);
+    --muted: #9ca9c1;
+    --accent: #73e0cf;
+    --accent-2: #ffd166;
+    --text: #f5f7ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 28px 16px;
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Noto Sans KR", sans-serif;
+    background:
+      radial-gradient(ellipse at 50% 22%, rgba(69, 117, 155, .28), transparent 45%),
+      radial-gradient(ellipse at 10% 90%, rgba(86, 65, 151, .20), transparent 38%),
+      var(--bg);
+  }
+  .game {
+    width: min(100%, 760px);
+    text-align: center;
+  }
+  .eyebrow {
+    margin: 0 0 9px;
+    color: var(--accent);
+    font-size: .78rem;
+    font-weight: 800;
+    letter-spacing: .22em;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(2rem, 7vw, 3.4rem);
+    line-height: 1.1;
+    letter-spacing: -.06em;
+  }
+  .subtitle {
+    margin: 13px 0 0;
+    color: var(--muted);
+    font-size: .98rem;
+  }
+  .stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 330px;
+    margin: 20px 0 4px;
+    perspective: 900px;
+    isolation: isolate;
+  }
+  .stage::before {
+    content: "";
+    position: absolute;
+    width: min(68vw, 330px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: rgba(83, 224, 207, .10);
+    filter: blur(42px);
+    z-index: -1;
+  }
+  .dice-button {
+    width: 190px;
+    height: 190px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .dice-button:focus-visible {
+    outline: 3px solid var(--accent-2);
+    outline-offset: 15px;
+    border-radius: 24px;
+  }
+  .cube-wrap {
+    width: 132px;
+    height: 132px;
+    transform-style: preserve-3d;
+    transition: none;
+    will-change: transform;
+    /* filter/drop-shadow는 preserve-3d를 평면화할 수 있어 3D 면 표시를 방해합니다. */
+    filter: none;
+  }
+  .cube {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
+  }
+  .face {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+    padding: 17px;
+    gap: 4px;
+    border: 2px solid #e4edf7;
+    border-radius: 22px;
+    background: linear-gradient(145deg, #ffffff, #dce8f2 78%);
+    box-shadow: inset 3px 3px 8px rgba(255,255,255,.95), inset -5px -6px 12px rgba(88,111,136,.15);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .face.front  { transform: translateZ(66px); }
+  .face.back   { transform: rotateY(180deg) translateZ(66px); background: linear-gradient(145deg, #eaf2fa, #cbd9e7 78%); }
+  .face.right  { transform: rotateY(90deg) translateZ(66px); background: linear-gradient(145deg, #edf4fb, #c9d8e6 78%); }
+  .face.left   { transform: rotateY(-90deg) translateZ(66px); background: linear-gradient(145deg, #f7fbff, #d4e0eb 78%); }
+  .face.top    { transform: rotateX(90deg) translateZ(66px); background: linear-gradient(145deg, #ffffff, #e1ebf4 78%); }
+  .face.bottom { transform: rotateX(-90deg) translateZ(66px); background: linear-gradient(145deg, #d8e3ee, #b9cbdc 78%); }
+  .pip {
+    align-self: center;
+    justify-self: center;
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    background: #172238;
+    box-shadow: inset 1px 2px 2px rgba(0,0,0,.35), 0 1px 1px rgba(255,255,255,.55);
+  }
+  .face .pip:nth-child(1) { grid-area: 1 / 1; }
+  .face .pip:nth-child(2) { grid-area: 1 / 3; }
+  .face .pip:nth-child(3) { grid-area: 2 / 1; }
+  .face .pip:nth-child(4) { grid-area: 2 / 2; }
+  .face .pip:nth-child(5) { grid-area: 2 / 3; }
+  .face .pip:nth-child(6) { grid-area: 3 / 1; }
+  .face .pip:nth-child(7) { grid-area: 3 / 3; }
+  .face .pip:nth-child(8) { grid-area: 1 / 2; }
+  .face .pip:nth-child(9) { grid-area: 3 / 2; }
+  .face[data-value="1"] .pip:not(:nth-child(4)),
+  .face[data-value="2"] .pip:not(:nth-child(1)):not(:nth-child(7)),
+  .face[data-value="3"] .pip:not(:nth-child(1)):not(:nth-child(4)):not(:nth-child(7)),
+  .face[data-value="4"] .pip:not(:nth-child(1)):not(:nth-child(2)):not(:nth-child(6)):not(:nth-child(7)),
+  .face[data-value="5"] .pip:not(:nth-child(1)):not(:nth-child(2)):not(:nth-child(4)):not(:nth-child(6)):not(:nth-child(7)),
+  .face[data-value="6"] .pip:not(:nth-child(1)):not(:nth-child(2)):not(:nth-child(3)):not(:nth-child(5)):not(:nth-child(6)):not(:nth-child(7)) { opacity: 0; }
+  .face[data-value="1"] .pip:nth-child(4) { grid-area: 2 / 2; }
+  .face[data-value="2"] .pip:nth-child(1) { grid-area: 1 / 1; }
+  .face[data-value="2"] .pip:nth-child(7) { grid-area: 3 / 3; }
+  .face[data-value="3"] .pip:nth-child(1) { grid-area: 1 / 1; }
+  .face[data-value="3"] .pip:nth-child(4) { grid-area: 2 / 2; }
+  .face[data-value="3"] .pip:nth-child(7) { grid-area: 3 / 3; }
+  .face[data-value="4"] .pip:nth-child(1) { grid-area: 1 / 1; }
+  .face[data-value="4"] .pip:nth-child(2) { grid-area: 1 / 3; }
+  .face[data-value="4"] .pip:nth-child(6) { grid-area: 3 / 1; }
+  .face[data-value="4"] .pip:nth-child(7) { grid-area: 3 / 3; }
+  .face[data-value="5"] .pip:nth-child(1) { grid-area: 1 / 1; }
+  .face[data-value="5"] .pip:nth-child(2) { grid-area: 1 / 3; }
+  .face[data-value="5"] .pip:nth-child(4) { grid-area: 2 / 2; }
+  .face[data-value="5"] .pip:nth-child(6) { grid-area: 3 / 1; }
+  .face[data-value="5"] .pip:nth-child(7) { grid-area: 3 / 3; }
+  .face[data-value="6"] .pip:nth-child(1) { grid-area: 1 / 1; }
+  .face[data-value="6"] .pip:nth-child(2) { grid-area: 1 / 3; }
+  .face[data-value="6"] .pip:nth-child(3) { grid-area: 2 / 1; }
+  .face[data-value="6"] .pip:nth-child(5) { grid-area: 2 / 3; }
+  .face[data-value="6"] .pip:nth-child(6) { grid-area: 3 / 1; }
+  .face[data-value="6"] .pip:nth-child(7) { grid-area: 3 / 3; }
+  .floor-shadow {
+    position: absolute;
+    top: calc(50% + 94px);
+    width: 145px;
+    height: 27px;
+    border-radius: 50%;
+    background: rgba(0,0,0,.48);
+    filter: blur(13px);
+    transform: rotateX(58deg);
+    z-index: -1;
+  }
+  .stage.is-rolling .dice-button {
+    animation: dice-hop var(--roll-duration, 2.55s) cubic-bezier(.18,.72,.22,1) both;
+  }
+  .stage.is-rolling .floor-shadow {
+    animation: shadow-pulse var(--roll-duration, 2.55s) ease-out both;
+  }
+  @keyframes dice-hop {
+    0%   { transform: translateY(0) scale(1); }
+    13%  { transform: translateY(-24px) scale(1.04); }
+    30%  { transform: translateY(5px) scale(.99); }
+    48%  { transform: translateY(-15px) scale(1.025); }
+    68%  { transform: translateY(3px) scale(.995); }
+    84%  { transform: translateY(-5px) scale(1.008); }
+    100% { transform: translateY(0) scale(1); }
+  }
+  @keyframes shadow-pulse {
+    0%, 100% { opacity: .72; transform: rotateX(58deg) scale(1); }
+    14% { opacity: .34; transform: rotateX(58deg) scale(.72); }
+    31% { opacity: .82; transform: rotateX(58deg) scale(1.12); }
+    49% { opacity: .48; transform: rotateX(58deg) scale(.82); }
+    69% { opacity: .78; transform: rotateX(58deg) scale(1.08); }
+    100% { opacity: .72; }
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .controls .roll-btn { margin-top: 0; }
+  .sound-btn {
+    min-height: 52px;
+    padding: 12px 17px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    color: var(--text);
+    background: rgba(255,255,255,.07);
+    font: inherit;
+    font-weight: 750;
+    cursor: pointer;
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .sound-btn:hover { background: rgba(255,255,255,.12); border-color: rgba(115,224,207,.45); }
+  .sound-btn[aria-pressed="false"] { color: var(--muted); }
+  .result {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 10px;
+    min-height: 63px;
+    margin-top: 2px;
+  }
+  .result-number {
+    color: var(--accent-2);
+    font-size: clamp(2.5rem, 9vw, 4rem);
+    line-height: 1;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 24px rgba(255,209,102,.22);
+  }
+  .result-label { color: var(--muted); font-size: 1rem; }
+  .roll-btn {
+    min-width: 210px;
+    margin-top: 18px;
+    padding: 15px 27px;
+    border: 0;
+    border-radius: 15px;
+    color: #10202a;
+    background: linear-gradient(135deg, #8af0df, #58cbbd);
+    box-shadow: 0 9px 25px rgba(70,210,190,.2), inset 0 1px rgba(255,255,255,.65);
+    font: inherit;
+    font-weight: 900;
+    font-size: 1.05rem;
+    cursor: pointer;
+    transition: transform .15s ease, filter .15s ease;
+  }
+  .roll-btn:hover { filter: brightness(1.08); transform: translateY(-2px); }
+  .roll-btn:active { transform: translateY(1px) scale(.99); }
+  .roll-btn:disabled { cursor: wait; filter: grayscale(.25); opacity: .7; transform: none; }
+  .hint { margin: 12px 0 0; color: #77849c; font-size: .82rem; }
+  .history {
+    margin: 36px auto 0;
+    padding: 18px 20px 20px;
+    max-width: 590px;
+    border: 1px solid var(--line);
+    border-radius: 19px;
+    background: var(--panel);
+    box-shadow: 0 18px 50px rgba(0,0,0,.15);
+    text-align: left;
+  }
+  .history-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .history h2 { margin: 0; font-size: .95rem; letter-spacing: -.02em; }
+  .count { color: var(--muted); font-size: .8rem; }
+  .history-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-height: 37px;
+    margin-top: 15px;
+  }
+  .history-item {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 10px;
+    color: #eaf3ff;
+    background: rgba(255,255,255,.07);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .history-empty { align-self: center; color: #77849c; font-size: .85rem; }
+  .history-foot { display: flex; justify-content: space-between; gap: 12px; margin-top: 14px; padding-top: 13px; border-top: 1px solid var(--line); color: var(--muted); font-size: .8rem; }
+  .clear-btn { padding: 0; border: 0; color: var(--accent); background: transparent; font: inherit; cursor: pointer; }
+  .clear-btn:hover { text-decoration: underline; }
+  @media (max-width: 480px) {
+    .stage { min-height: 290px; }
+    .dice-button { width: 170px; height: 170px; }
+    .cube-wrap { transform: scale(.9); }
+    .history { margin-top: 30px; padding: 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+<main class="game">
+  <p class="eyebrow">LUCKY DICE</p>
+  <h1>랜덤 주사위 놀이</h1>
+  <p class="subtitle">주사위를 눌러 행운의 숫자를 확인하세요!</p>
+
+  <section class="stage" aria-label="주사위">
+    <div class="floor-shadow" aria-hidden="true"></div>
+    <button class="dice-button" id="diceButton" type="button" aria-label="주사위 굴리기">
+      <div class="cube-wrap" id="cubeWrap">
+        <div class="cube" aria-hidden="true">
+          <div class="face front" data-value="1"></div>
+          <div class="face back" data-value="6"></div>
+          <div class="face right" data-value="3"></div>
+          <div class="face left" data-value="4"></div>
+          <div class="face top" data-value="5"></div>
+          <div class="face bottom" data-value="2"></div>
+        </div>
+      </div>
+    </button>
+  </section>
+
+  <div class="result" aria-live="polite" aria-atomic="true">
+    <span class="result-number" id="resultNumber">?</span>
+    <span class="result-label" id="resultLabel">굴리기를 눌러주세요</span>
+  </div>
+  <div class="controls">
+    <button class="roll-btn" id="rollButton" type="button">🎲 주사위 굴리기</button>
+    <button class="sound-btn" id="soundButton" type="button" aria-pressed="true">🔊 소리 켜짐</button>
+  </div>
+  <p class="hint">주사위를 직접 클릭하거나 스페이스바를 눌러도 됩니다. 효과음은 굴릴 때 재생됩니다.</p>
+
+  <section class="history" aria-label="주사위 기록">
+    <div class="history-head">
+      <h2>최근 굴리기 기록</h2>
+      <span class="count" id="rollCount">총 0회</span>
+    </div>
+    <div class="history-list" id="historyList">
+      <span class="history-empty">아직 기록이 없습니다.</span>
+    </div>
+    <div class="history-foot">
+      <span id="totalInfo">누적 합계 0</span>
+      <button class="clear-btn" id="clearButton" type="button">기록 지우기</button>
+    </div>
+  </section>
+</main>
+<script>
+(() => {
+  const cubeWrap = document.getElementById('cubeWrap');
+  const rollButton = document.getElementById('rollButton');
+  const diceButton = document.getElementById('diceButton');
+  const soundButton = document.getElementById('soundButton');
+  const stage = document.querySelector('.stage');
+  const resultNumber = document.getElementById('resultNumber');
+  const resultLabel = document.getElementById('resultLabel');
+  const historyList = document.getElementById('historyList');
+  const rollCount = document.getElementById('rollCount');
+  const totalInfo = document.getElementById('totalInfo');
+  const clearButton = document.getElementById('clearButton');
+
+  const faces = {
+    1: { x: 0, y: 0 },
+    2: { x: 90, y: 0 },
+    3: { x: 0, y: -90 },
+    4: { x: 0, y: 90 },
+    5: { x: -90, y: 0 },
+    6: { x: 0, y: 180 }
+  };
+  let rolling = false;
+  let rolls = [];
+  // 정지 상태에서도 윗면과 옆면이 조금 보이도록 한결같은 3D 기울기를 유지합니다.
+  const REST_TILT_X = -14;
+  const REST_TILT_Y = 16;
+  let currentX = REST_TILT_X;
+  let currentY = REST_TILT_Y;
+  let currentZ = 0;
+  cubeWrap.style.transform = `rotateX(${currentX}deg) rotateY(${currentY}deg) rotateZ(0deg)`;
+  let soundEnabled = true;
+  let audioContext = null;
+  let noiseBuffer = null;
+  let stopRollSound = null;
+  let diceAnimation = null;
+
+  // 각 면에 9개 위치를 만들고 CSS로 필요한 점만 표시합니다.
+  document.querySelectorAll('.face').forEach(face => {
+    for (let i = 0; i < 9; i++) {
+      const pip = document.createElement('span');
+      pip.className = 'pip';
+      face.appendChild(pip);
+    }
+  });
+
+  function randomDie() {
+    // 가능하면 Web Crypto를 사용하고, 미지원 환경에서는 Math.random으로 대체합니다.
+    if (window.crypto && window.crypto.getRandomValues) {
+      const values = new Uint32Array(1);
+      const limit = Math.floor(0x100000000 / 6) * 6;
+      let value;
+      do {
+        window.crypto.getRandomValues(values);
+        value = values[0];
+      } while (value >= limit);
+      return (value % 6) + 1;
+    }
+    return Math.floor(Math.random() * 6) + 1;
+  }
+
+  function getAudio() {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return null;
+    if (!audioContext) {
+      audioContext = new AudioContextClass();
+      const length = Math.floor(audioContext.sampleRate * 1.5);
+      noiseBuffer = audioContext.createBuffer(1, length, audioContext.sampleRate);
+      const channel = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < length; i++) {
+        channel[i] = (Math.random() * 2 - 1) * (0.75 + Math.random() * 0.25);
+      }
+    }
+    return audioContext;
+  }
+
+  function playDieClick(context, strength = 1) {
+    const now = context.currentTime;
+    const oscillator = context.createOscillator();
+    const filter = context.createBiquadFilter();
+    const gain = context.createGain();
+    oscillator.type = 'triangle';
+    oscillator.frequency.setValueAtTime(145 + Math.random() * 115, now);
+    oscillator.frequency.exponentialRampToValueAtTime(62 + Math.random() * 22, now + 0.052);
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(1250, now);
+    filter.frequency.exponentialRampToValueAtTime(430, now + 0.055);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.018 * strength, now + 0.004);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.065);
+    oscillator.connect(filter);
+    filter.connect(gain);
+    gain.connect(context.destination);
+    oscillator.start(now);
+    oscillator.stop(now + 0.07);
+  }
+
+  function startRollSound(durationMs) {
+    if (!soundEnabled) return;
+    const context = getAudio();
+    if (!context) return;
+
+    // AudioContext는 사용자 클릭 직후 재개해야 브라우저 자동재생 제한에 걸리지 않습니다.
+    context.resume().then(() => {
+      if (!rolling || !soundEnabled) return;
+      const startedAt = context.currentTime;
+      const duration = durationMs / 1000;
+      const source = context.createBufferSource();
+      const highpass = context.createBiquadFilter();
+      const lowpass = context.createBiquadFilter();
+      const volume = context.createGain();
+      let tickTimer = null;
+      let stopped = false;
+
+      source.buffer = noiseBuffer;
+      source.loop = true;
+      highpass.type = 'highpass';
+      highpass.frequency.value = 270;
+      lowpass.type = 'lowpass';
+      lowpass.frequency.value = 2450;
+      volume.gain.setValueAtTime(0.0001, startedAt);
+      volume.gain.linearRampToValueAtTime(0.034, startedAt + 0.18);
+      volume.gain.setValueAtTime(0.027, startedAt + duration * 0.48);
+      volume.gain.exponentialRampToValueAtTime(0.0001, startedAt + duration);
+      source.connect(highpass);
+      highpass.connect(lowpass);
+      lowpass.connect(volume);
+      volume.connect(context.destination);
+      source.start(startedAt);
+      source.stop(startedAt + duration + 0.03);
+
+      const stop = () => {
+        if (stopped) return;
+        stopped = true;
+        if (tickTimer !== null) window.clearTimeout(tickTimer);
+        try {
+          const now = context.currentTime;
+          volume.gain.cancelScheduledValues(now);
+          volume.gain.setTargetAtTime(0.0001, now, 0.025);
+          source.stop(now + 0.12);
+        } catch (_) { /* 이미 종료된 오디오 노드는 무시합니다. */ }
+        if (stopRollSound === stop) stopRollSound = null;
+      };
+      stopRollSound = stop;
+
+      const tick = () => {
+        if (stopped || !rolling || !soundEnabled) return;
+        const progress = Math.min(1, (context.currentTime - startedAt) / duration);
+        const strength = 1 - progress * 0.58;
+        playDieClick(context, strength * (0.72 + Math.random() * 0.55));
+        const nextDelay = 72 + Math.random() * 82 + progress * 45;
+        if (progress < 0.96) tickTimer = window.setTimeout(tick, nextDelay);
+      };
+      tickTimer = window.setTimeout(tick, 45);
+    }).catch(() => {
+      // 오디오를 사용할 수 없는 브라우저에서도 게임은 정상 실행됩니다.
+    });
+  }
+
+  function renderHistory() {
+    historyList.replaceChildren();
+    if (rolls.length === 0) {
+      const empty = document.createElement('span');
+      empty.className = 'history-empty';
+      empty.textContent = '아직 기록이 없습니다.';
+      historyList.appendChild(empty);
+    } else {
+      rolls.slice(0, 12).forEach(value => {
+        const item = document.createElement('span');
+        item.className = 'history-item';
+        item.textContent = value;
+        historyList.appendChild(item);
+      });
+    }
+    rollCount.textContent = `총 ${rolls.length}회`;
+    totalInfo.textContent = `누적 합계 ${rolls.reduce((sum, value) => sum + value, 0)}`;
+  }
+
+  function makeRollFrames(targetX, targetY, targetZ) {
+    const start = { x: currentX, y: currentY, z: currentZ };
+    const end = { x: targetX, y: targetY, z: targetZ };
+    const points = [
+      { t: 0.00, wobble: [0, 0, 0], scale: 1, easing: 'cubic-bezier(.35,0,.75,.35)' },
+      { t: 0.18, wobble: [105, -125, 82], scale: 1.045, easing: 'linear' },
+      { t: 0.42, wobble: [-76, 92, -68], scale: 1.025, easing: 'linear' },
+      { t: 0.66, wobble: [48, -55, 42], scale: 1.018, easing: 'cubic-bezier(.18,.65,.25,1)' },
+      { t: 0.84, wobble: [-19, 23, -16], scale: 1.008, easing: 'cubic-bezier(.14,.72,.18,1)' },
+      { t: 0.95, wobble: [5, -6, 4], scale: 1, easing: 'cubic-bezier(.2,.8,.2,1)' },
+      { t: 1.00, wobble: [0, 0, 0], scale: 1 }
+    ];
+    return points.map(point => {
+      const x = start.x + (end.x - start.x) * point.t + point.wobble[0];
+      const y = start.y + (end.y - start.y) * point.t + point.wobble[1];
+      const z = start.z + (end.z - start.z) * point.t + point.wobble[2];
+      const frame = {
+        offset: point.t,
+        transform: `rotateX(${x}deg) rotateY(${y}deg) rotateZ(${z}deg) scale(${point.scale})`
+      };
+      if (point.easing) frame.easing = point.easing;
+      return frame;
+    });
+  }
+
+  function rotationDelta(wanted, current) {
+    // 현재 각도에서 목표 면까지의 가장 짧은 회전 차이를 구합니다.
+    const normalized = ((current % 360) + 360) % 360;
+    return ((wanted - normalized + 540) % 360) - 180;
+  }
+
+  function finishRoll(value, targetX, targetY, targetZ) {
+    cubeWrap.style.transform = `rotateX(${targetX}deg) rotateY(${targetY}deg) rotateZ(${targetZ}deg)`;
+    if (diceAnimation) {
+      diceAnimation.cancel();
+      diceAnimation = null;
+    }
+    currentX = targetX;
+    currentY = targetY;
+    currentZ = targetZ;
+    stage.classList.remove('is-rolling');
+    if (stopRollSound) stopRollSound();
+    resultNumber.textContent = value;
+    resultLabel.textContent = value === 6 ? '최고 숫자! 대박입니다!' : value === 1 ? '다음에는 더 높은 숫자를!' : '나왔습니다!';
+    rolls.unshift(value);
+    renderHistory();
+    rolling = false;
+    rollButton.disabled = false;
+    diceButton.disabled = false;
+  }
+
+  function roll() {
+    if (rolling) return;
+    rolling = true;
+    rollButton.disabled = true;
+    diceButton.disabled = true;
+    resultLabel.textContent = '굴러가는 중...';
+    resultNumber.textContent = '·';
+
+    const value = randomDie();
+    const orientation = faces[value];
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const duration = reducedMotion ? 950 : 2450 + Math.random() * 280;
+    stage.style.setProperty('--roll-duration', `${duration}ms`);
+    stage.classList.add('is-rolling');
+    // 시작 각도에서 목표 면까지의 차이를 계산한 뒤 여러 바퀴를 더합니다.
+    // 따라서 어떤 숫자가 나오더라도 애니메이션 종료 시 그 숫자의 면이 정면을 향합니다.
+    const turns = () => 360 * (2 + Math.floor(Math.random() * 2));
+    const targetX = currentX + turns() + rotationDelta(orientation.x + REST_TILT_X, currentX);
+    const targetY = currentY + turns() + rotationDelta(orientation.y + REST_TILT_Y, currentY);
+    const targetZ = currentZ + 360 * (1 + Math.floor(Math.random() * 2));
+
+    startRollSound(duration);
+    if (typeof cubeWrap.animate === 'function') {
+      diceAnimation = cubeWrap.animate(makeRollFrames(targetX, targetY, targetZ), {
+        duration,
+        fill: 'forwards',
+        easing: reducedMotion ? 'cubic-bezier(.18,.72,.2,1)' : 'linear'
+      });
+      diceAnimation.onfinish = () => finishRoll(value, targetX, targetY, targetZ);
+    } else {
+      // Web Animations API 미지원 브라우저용 기본 동작
+      cubeWrap.style.transition = `transform ${duration}ms cubic-bezier(.18,.72,.2,1)`;
+      cubeWrap.style.transform = `rotateX(${targetX}deg) rotateY(${targetY}deg) rotateZ(${targetZ}deg)`;
+      window.setTimeout(() => finishRoll(value, targetX, targetY, targetZ), duration + 30);
+    }
+  }
+
+  rollButton.addEventListener('click', roll);
+  diceButton.addEventListener('click', roll);
+  soundButton.addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+    soundButton.setAttribute('aria-pressed', String(soundEnabled));
+    soundButton.textContent = soundEnabled ? '🔊 소리 켜짐' : '🔇 소리 꺼짐';
+    if (!soundEnabled && stopRollSound) stopRollSound();
+  });
+  clearButton.addEventListener('click', () => {
+    if (rolling) return;
+    rolls = [];
+    renderHistory();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.code === 'Space' && !event.repeat && !rolling && !/INPUT|TEXTAREA|BUTTON/.test(document.activeElement.tagName)) {
+      event.preventDefault();
+      roll();
+    }
+  });
+  renderHistory();
+})();
+</script>
+</body>
+</html>
