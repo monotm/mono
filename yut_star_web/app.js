@@ -23,6 +23,7 @@
   const PROB_FAIR = [3, 6, 4, 1, 1, 1];
   const SPIN_DURATION_MS = 2000;
   const FULL_TURNS = 5;
+  const JACKPOT_DURATION_MS = 1450;
 
   const canvas = document.getElementById('wheel');
   const ctx = canvas.getContext('2d');
@@ -36,6 +37,7 @@
   const soundButton = document.getElementById('sound-button');
   const soundIcon = document.getElementById('sound-icon');
   const soundText = document.getElementById('sound-text');
+  const resultPanel = document.querySelector('.result-panel');
 
   let fair = false;
   let soundEnabled = true;
@@ -43,6 +45,8 @@
   let rotation = 0;
   let result = null;
   let animationFrame = null;
+  let jackpotActive = false;
+  let jackpotStartedAt = 0;
   let geometry = { cx: 0, cy: 0, outer: 0, inner: 0, hub: 0, scale: 1 };
   let audioContext = null;
 
@@ -96,7 +100,7 @@
     draw();
   }
 
-  function draw() {
+  function draw(now = performance.now()) {
     const { cx, cy, outer, inner, hub, scale } = geometry;
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
@@ -104,14 +108,29 @@
     ctx.fillStyle = '#000000';
     ctx.fillRect(0, 0, width, height);
 
-    // 화면 위쪽에 고정된 노란색 포인터
-    ctx.beginPath();
-    ctx.moveTo(cx - 16 * scale, cy - outer - 32 * scale);
-    ctx.lineTo(cx + 16 * scale, cy - outer - 32 * scale);
-    ctx.lineTo(cx, cy - outer - 4 * scale);
-    ctx.closePath();
-    ctx.fillStyle = '#ffff00';
-    ctx.fill();
+    // 윷·모 당첨 시 룰렛 본체만 위아래로 튀고 좌우로 흔들립니다.
+    // 포인터는 화면에 고정해 결과 위치를 계속 가리키도록 합니다.
+    let celebrationProgress = 0;
+    let bounceY = 0;
+    let shakeX = 0;
+    let shakeAngle = 0;
+    let wheelScale = 1;
+    if (jackpotActive) {
+      celebrationProgress = Math.min(1, Math.max(0, (now - jackpotStartedAt) / JACKPOT_DURATION_MS));
+      const decay = Math.exp(-celebrationProgress * 4.1);
+      const bounceWave = Math.abs(Math.sin(celebrationProgress * Math.PI * 4.8));
+      bounceY = -bounceWave * 23 * scale * decay;
+      shakeX = Math.sin(celebrationProgress * Math.PI * 18) * 4.5 * scale * decay;
+      shakeAngle = Math.sin(celebrationProgress * Math.PI * 15) * (2.2 * Math.PI / 180) * decay;
+      wheelScale = 1 + bounceWave * 0.028 * decay;
+    }
+
+    // 룰렛 섹터와 중앙 허브에만 당첨 바운스 변환을 적용합니다.
+    ctx.save();
+    ctx.translate(cx + shakeX, cy + bounceY);
+    ctx.rotate(shakeAngle);
+    ctx.scale(wheelScale, wheelScale);
+    ctx.translate(-cx, -cy);
 
     for (let index = 0; index < 6; index += 1) {
       const centerAngle = rotation + index * 60;
@@ -158,6 +177,35 @@
     ctx.fillText('SPACE', cx, cy - 10 * scale);
     ctx.font = `700 ${Math.max(14, 20 * scale)}px system-ui, sans-serif`;
     ctx.fillText('던지기', cx, cy + 17 * scale);
+    ctx.restore();
+
+    // 윷·모 당첨 시 바깥으로 퍼지는 금빛 스파크
+    if (jackpotActive && celebrationProgress < 1) {
+      const alpha = 1 - celebrationProgress;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      for (let index = 0; index < 12; index += 1) {
+        const angle = (index * 30 + celebrationProgress * 13) * Math.PI / 180;
+        const radius = outer + 10 + celebrationProgress * 34;
+        const x = cx + Math.cos(angle) * radius;
+        const y = cy + Math.sin(angle) * radius + bounceY * 0.25;
+        const size = 2 + (index % 3) * 0.7;
+        ctx.fillStyle = index % 2 === 0 ? '#fff36a' : '#ffffff';
+        ctx.beginPath();
+        ctx.arc(x, y, size * alpha, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // 화면 위쪽에 고정된 노란색 포인터
+    ctx.beginPath();
+    ctx.moveTo(cx - 16 * scale, cy - outer - 32 * scale);
+    ctx.lineTo(cx + 16 * scale, cy - outer - 32 * scale);
+    ctx.lineTo(cx, cy - outer - 4 * scale);
+    ctx.closePath();
+    ctx.fillStyle = '#ffff00';
+    ctx.fill();
   }
 
   function getAudioContext() {
@@ -218,12 +266,47 @@
     if (!soundEnabled) return;
     const audio = getAudioContext();
     if (!audio) return;
-    const frequencies = [440, 494, 523, 587, 659, 392];
     const now = audio.currentTime;
-    playTone(frequencies[index], now, 0.26, 0.065, 'sine');
     if (index === 3 || index === 4) {
-      playTone(frequencies[index] * 1.5, now + 0.12, 0.3, 0.045, 'sine');
+      // 윷·모 전용 당첨 팡파르
+      const notes = index === 3 ? [659, 784, 988, 1318] : [784, 988, 1175, 1568];
+      notes.forEach((frequency, noteIndex) => {
+        playTone(frequency, now + noteIndex * 0.105, 0.31, 0.065, 'triangle');
+      });
+      playTone(notes[3] * 0.5, now + 0.13, 0.48, 0.035, 'sine');
+      return;
     }
+    const frequencies = [440, 494, 523, 587, 659, 392];
+    playTone(frequencies[index], now, 0.26, 0.065, 'sine');
+  }
+
+  function startJackpotAnimation() {
+    jackpotActive = true;
+    jackpotStartedAt = performance.now();
+    resultPanel.classList.remove('jackpot');
+    // 애니메이션을 매번 처음부터 재생
+    void resultPanel.offsetWidth;
+    resultPanel.classList.add('jackpot');
+    throwButton.disabled = true;
+    throwButton.querySelector('span:last-child').textContent = '당첨!';
+    hint.textContent = '축하합니다! 윷·모 당첨!';
+
+    const animate = (now) => {
+      if (!jackpotActive) return;
+      draw(now);
+      if (now - jackpotStartedAt >= JACKPOT_DURATION_MS) {
+        jackpotActive = false;
+        resultPanel.classList.remove('jackpot');
+        throwButton.disabled = false;
+        throwButton.querySelector('span:last-child').innerHTML = '던지기 <kbd>SPACE</kbd>';
+        hint.textContent = 'SPACE 또는 가운데를 눌러 던지세요';
+        animationFrame = null;
+        draw();
+        return;
+      }
+      animationFrame = requestAnimationFrame(animate);
+    };
+    animationFrame = requestAnimationFrame(animate);
   }
 
   function updateMode() {
@@ -245,7 +328,7 @@
   }
 
   function spin() {
-    if (spinning) return;
+    if (spinning || jackpotActive) return;
     spinning = true;
     const chosen = pickWeighted();
     const startRotation = rotation;
@@ -284,6 +367,7 @@
         throwButton.querySelector('span:last-child').innerHTML = '던지기 <kbd>SPACE</kbd>';
         playResultSound(chosen);
         animationFrame = null;
+        if (chosen === 3 || chosen === 4) startJackpotAnimation();
       } else {
         animationFrame = requestAnimationFrame(tick);
       }
