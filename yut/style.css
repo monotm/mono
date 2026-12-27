@@ -1,0 +1,121 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Noto Sans KR", "Malgun Gothic", sans-serif;
+  background: #050505;
+  color: #f4f4f4;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --panel: #101010;
+  --line: #292929;
+  --muted: #929292;
+  --accent: #ffe600;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; min-width: 300px; min-height: 100%; background: #050505; }
+body { min-height: 100svh; }
+button { font: inherit; }
+.app-shell {
+  width: min(100%, 900px);
+  min-height: 100svh;
+  margin: 0 auto;
+  padding: max(14px, env(safe-area-inset-top)) 22px max(14px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 68px;
+}
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.brand-mark { color: var(--accent); font-size: 34px; line-height: 1; text-shadow: 0 0 12px rgba(255, 230, 0, .35); }
+h1 { margin: 0; font-size: 21px; line-height: 1.2; letter-spacing: -.5px; }
+h1 span { color: #a5a5a5; font-size: 12px; font-weight: 650; letter-spacing: 1.3px; margin-left: 5px; }
+.brand p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+.mode-control { display: flex; padding: 4px; border: 1px solid #303030; border-radius: 999px; background: #111; }
+.mode-button {
+  min-width: 75px; padding: 8px 13px; border: 0; border-radius: 999px;
+  color: #aaa; background: transparent; font-size: 13px; cursor: pointer;
+}
+.mode-button.active { color: #111; background: var(--accent); font-weight: 750; }
+.mode-button:focus-visible, .throw-button:focus-visible, .sound-button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+.wheel-panel {
+  flex: 1 1 auto;
+  min-height: 390px;
+  height: min(68svh, 680px);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#wheel { display: block; width: 100%; height: 100%; touch-action: manipulation; }
+.wheel-hint {
+  position: absolute; bottom: 7px; left: 0; right: 0; text-align: center;
+  color: #777; font-size: 12px; pointer-events: none;
+}
+.result-panel {
+  border: 1px solid var(--line); border-radius: 18px; background: var(--panel);
+  padding: 17px 18px; display: flex; align-items: center; justify-content: space-between; gap: 14px;
+}
+.result-label { font-size: 21px; font-weight: 800; letter-spacing: -.3px; }
+.result-move { margin-top: 4px; color: #aaa; font-size: 13px; }
+.throw-button {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  padding: 13px 18px; border: 0; border-radius: 12px; color: #111; background: var(--accent);
+  font-size: 15px; font-weight: 800; cursor: pointer; transition: filter .15s, transform .15s;
+}
+.throw-button:hover { filter: brightness(1.08); }
+.throw-button:active { transform: scale(.97); }
+.throw-button:disabled { opacity: .55; cursor: default; }
+.throw-icon { font-size: 21px; line-height: 1; }
+kbd { padding: 3px 5px; border-radius: 5px; background: rgba(0,0,0,.14); font: 700 10px ui-monospace, monospace; }
+.footer-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 2px 0; color: #777; font-size: 12px; }
+.sound-button { display: inline-flex; align-items: center; gap: 7px; padding: 6px 9px; border: 1px solid #292929; border-radius: 999px; background: transparent; color: #aaa; font-size: 12px; cursor: pointer; }
+.sound-button[aria-pressed="false"] { color: #666; }
+#sound-icon { font-size: 15px; }
+
+@media (max-width: 560px) {
+  .app-shell { padding-left: 14px; padding-right: 14px; }
+  .topbar { min-height: 62px; }
+  .brand-mark { font-size: 29px; }
+  h1 { font-size: 18px; }
+  h1 span { display: block; margin: 3px 0 0; font-size: 10px; }
+  .mode-button { min-width: 61px; padding: 8px 9px; font-size: 12px; }
+  .wheel-panel { min-height: 350px; height: min(62svh, 570px); }
+  .result-panel { padding: 13px; border-radius: 15px; }
+  .result-label { font-size: 19px; }
+  .result-move { font-size: 12px; }
+  .throw-button { padding: 12px 13px; font-size: 13px; }
+  .throw-button kbd { display: none; }
+}
+@media (max-width: 360px) {
+  .result-panel { align-items: stretch; flex-direction: column; }
+  .throw-button { width: 100%; }
+}
+
+/* 윷·모 당첨 시 결과 패널도 짧게 반짝이며 튀어 오릅니다. */
+.result-panel.jackpot {
+  border-color: #ffe36a;
+  animation: jackpot-panel 1.45s ease-out both;
+}
+.result-panel.jackpot .result-label {
+  color: #fff18a;
+  text-shadow: 0 0 8px rgba(255, 224, 83, .8), 0 0 22px rgba(255, 180, 45, .45);
+  animation: jackpot-label .48s cubic-bezier(.2, .9, .3, 1.3) 2;
+}
+@keyframes jackpot-panel {
+  0%, 100% { box-shadow: 0 0 0 rgba(255, 221, 80, 0); }
+  18%, 56% { box-shadow: 0 0 28px rgba(255, 205, 61, .34), inset 0 0 18px rgba(255, 205, 61, .08); }
+}
+@keyframes jackpot-label {
+  0%, 100% { transform: scale(1); }
+  45% { transform: scale(1.28) rotate(-2deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .result-panel.jackpot,
+  .result-panel.jackpot .result-label { animation: none; }
+}
