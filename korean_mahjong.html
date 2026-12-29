@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#092c25">
+<title>동물 마작 짝맞추기</title>
+<style>
+:root{--bg:#071f1b;--felt:#0e4739;--felt2:#0a382f;--gold:#e8c77b;--cream:#fff9e9;--ink:#20352e;--muted:#9ab7aa;--tw:clamp(27px,5.1vw,54px);--th:calc(var(--tw)*1.28)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 50% 0%,#164d3e 0,#092c25 55%,#061b18 100%);color:#f8f3e7;font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif}body{padding:clamp(10px,2vw,24px);padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+button{font:inherit;cursor:pointer}.app{max-width:1120px;margin:0 auto}.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 15px}.brand{display:flex;align-items:center;gap:10px}.logo{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#ffefc3,#d4a94f);color:#174032;font-size:25px;box-shadow:0 4px 14px #0005}.brand h1{font-size:clamp(19px,3vw,27px);margin:0;letter-spacing:-.8px}.brand p{margin:2px 0 0;color:#a8c4b6;font-size:12px}.top-actions{display:flex;gap:7px}.icon-btn{border:1px solid #6a9381;background:#123c32;color:#f7ecd0;border-radius:11px;min-width:40px;height:40px;padding:0 11px}.icon-btn:active,.action:active{transform:translateY(1px)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.stat{border:1px solid #376b58;background:#0b3029c9;border-radius:13px;padding:9px 12px;min-width:0}.stat .label{font-size:11px;color:#9bbbad}.stat .value{font-size:clamp(17px,2.5vw,22px);font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums}.stat .value small{font-size:11px;color:#d6c18b;font-weight:600}
+.game-shell{border:1px solid #477a64;border-radius:19px;padding:clamp(9px,1.7vw,17px);background:linear-gradient(145deg,#14503f,#0b382e 70%);box-shadow:0 14px 38px #0005,inset 0 1px #ffffff16}.board-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 10px}.board-title{font-size:14px;font-weight:800;color:#f7e5b5}.board-note{font-size:11px;color:#b0cabe;text-align:right}.board-wrap{overflow-x:auto;overflow-y:hidden;padding:12px 8px 16px;border-radius:13px;background:radial-gradient(ellipse at 50% 35%,#1a664e,#104837 60%,#0b3d31);border:1px solid #6ba08355;scrollbar-color:#8bac8c #0e3b30;scrollbar-width:thin}.board{position:relative;width:calc(var(--tw)*12 + 14px);height:calc(var(--th)*8 + 16px);margin:0 auto;min-width:calc(var(--tw)*12 + 14px)}
+.tile{position:absolute;width:var(--tw);height:var(--th);border:0;border-radius:6px 6px 8px 8px;padding:0;background:linear-gradient(135deg,#fffef6 0%,#f5e9cd 100%);color:#213b32;box-shadow:0 3px 0 #bbaa87,0 5px 5px #031b16a8,inset 0 0 0 1px #fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;transition:filter .12s,transform .12s,box-shadow .12s;user-select:none;-webkit-tap-highlight-color:transparent}.tile:before{content:"";position:absolute;left:3px;right:3px;top:3px;bottom:3px;border:1px solid #d9c9a7;border-radius:4px;pointer-events:none}.tile .face{font-size:clamp(17px,2.7vw,28px);font-weight:900;line-height:1.12;letter-spacing:0}.tile .sub{font-size:clamp(7px,1.15vw,10px);font-weight:900;line-height:1.05;white-space:nowrap}.tile.orange{color:#c65b25}.tile.gold{color:#9a6a12}.tile.black{color:#34413b}.tile.pink{color:#c04d79}.tile.brown{color:#805334}.tile.gray{color:#66727a}.tile.green{color:#267b53}.tile.blue{color:#34728a}.tile.red{color:#c0443e}.tile.yellow{color:#a77a13}.tile.purple{color:#7651a0}.tile.special .face{font-size:clamp(17px,2.7vw,28px)}.tile.free{cursor:pointer;filter:brightness(1.04)}.tile.free:hover{transform:translateY(-3px);box-shadow:0 5px 0 #bbaa87,0 8px 8px #031b16aa}.tile.blocked{filter:brightness(.7) saturate(.75);cursor:not-allowed}.tile.selected{outline:3px solid #ffe38c;outline-offset:1px;transform:translateY(-7px);box-shadow:0 7px 0 #a68d5e,0 10px 15px #0008;z-index:500!important;filter:brightness(1.08)}.tile.hinted{outline:3px solid #85f0cb;outline-offset:2px;animation:pulse .55s ease-in-out 2}.tile.matched{animation:vanish .22s ease forwards;pointer-events:none}@keyframes pulse{50%{filter:brightness(1.35);transform:translateY(-5px)}}@keyframes vanish{to{opacity:0;transform:scale(.45) rotate(9deg)}}
+.controls{display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;gap:8px;margin-top:12px}.action{min-height:44px;border:1px solid #8ab49a66;border-radius:12px;color:#f7f2e5;background:#184e3d;font-weight:800;font-size:13px;padding:8px 7px;box-shadow:inset 0 1px #ffffff12}.action.primary{background:linear-gradient(135deg,#f1d58c,#c99a4b);color:#263d31;border-color:#f5d994}.action:disabled{opacity:.42;cursor:not-allowed}.action .ic{font-size:16px;margin-right:4px;vertical-align:-1px}.bottomline{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:11px;font-size:11px;color:#b5cdbf}.bottomline strong{color:#f3d58e}.progress{height:6px;border-radius:9px;background:#092c24;margin-top:8px;overflow:hidden}.progress>span{display:block;height:100%;width:0;background:linear-gradient(90deg,#8fd8ab,#f2d58e);transition:width .25s}
+.toast{position:fixed;z-index:1200;left:50%;bottom:calc(25px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#f8edcf;color:#20382e;border-radius:999px;padding:11px 17px;font-size:13px;font-weight:800;box-shadow:0 8px 25px #0008;transition:.22s;white-space:nowrap;max-width:calc(100vw - 28px);overflow:hidden;text-overflow:ellipsis}.toast.show{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:18px;background:#041712c9;z-index:1000;backdrop-filter:blur(5px)}.overlay.show{display:flex}.modal{width:min(440px,100%);background:linear-gradient(145deg,#fdf5df,#e9ddbc);color:#243a30;border-radius:20px;padding:22px;box-shadow:0 20px 60px #0009;text-align:center}.modal .big{font-size:42px}.modal h2{margin:7px 0;font-size:24px}.modal p{font-size:13px;line-height:1.65;color:#4b5d50}.modal-actions{display:flex;gap:8px;margin-top:15px}.modal-actions button{flex:1}.modal .action{color:#fff;background:#174e3b;border-color:#174e3b}.modal .action.primary{color:#243a30;background:linear-gradient(135deg,#f1d58c,#c99a4b)}
+.help-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left;margin-top:13px}.help-item{background:#fff9e8;border-radius:10px;padding:9px;font-size:12px}.help-item b{display:block;color:#174e3b;margin-bottom:3px}
+@media(max-width:520px){body{padding:10px 8px 18px}.topbar{margin-bottom:10px}.logo{width:37px;height:37px}.brand p{font-size:10px}.stats{gap:5px}.stat{padding:8px 8px;border-radius:10px}.stat .label{font-size:10px}.game-shell{border-radius:15px;padding:8px}.board-wrap{padding:10px 3px 13px}.controls{grid-template-columns:repeat(4,1fr);gap:5px}.action{font-size:11px;min-height:42px;padding:7px 3px}.action .ic{margin-right:2px}.board-note{max-width:55%;line-height:1.35}.bottomline{font-size:10px}.tile{border-radius:5px 5px 7px 7px}.tile:before{left:2px;right:2px;top:2px;bottom:2px}}
+@media(min-width:900px){:root{--tw:54px}.board-wrap{padding-top:16px;padding-bottom:20px}}
+</style>
+</head>
+<body>
+<div class="app">
+ <header class="topbar">
+  <div class="brand"><div class="logo">🐯</div><div><h1>동물 마작 짝맞추기</h1><p>한글 동물 패를 같은 그림끼리 맞춰요</p></div></div>
+  <div class="top-actions"><button class="icon-btn" id="soundBtn" title="효과음 켜기/끄기">🔊</button><button class="icon-btn" id="helpBtn" title="게임 방법">?</button></div>
+ </header>
+ <section class="stats" aria-label="게임 기록">
+  <div class="stat"><div class="label">점수</div><div class="value" id="score">0</div></div>
+  <div class="stat"><div class="label">남은 패</div><div class="value" id="remaining">144 <small>장</small></div></div>
+  <div class="stat"><div class="label">콤보</div><div class="value" id="combo">0 <small>연속</small></div></div>
+  <div class="stat"><div class="label">플레이 시간</div><div class="value" id="timer">00:00</div></div>
+ </section>
+ <main class="game-shell">
+  <div class="board-head"><div class="board-title" id="stageTitle">1단계 · 숲속 동물 마을</div><div class="board-note">처음부터 무작위로 섞인 동물 패 · 위와 옆이 열려야 선택 가능</div></div>
+  <div class="board-wrap"><div class="board" id="board" aria-label="마작 패 게임판"></div></div>
+  <div class="controls">
+   <button class="action primary" id="hintBtn"><span class="ic">✦</span>힌트 <small>(H)</small></button>
+   <button class="action" id="undoBtn"><span class="ic">↶</span>되돌리기</button>
+   <button class="action" id="shuffleBtn"><span class="ic">🔀</span>패 섞기</button>
+   <button class="action" id="newBtn"><span class="ic">＋</span>새 게임</button>
+  </div>
+  <div class="bottomline"><span>최고 점수 <strong id="bestScore">0</strong></span><span>제거 진행률 <strong id="progressText">0%</strong></span><span>연속 제거 보너스 <strong id="bonusText">+0</strong></span></div>
+  <div class="progress"><span id="progressBar"></span></div>
+ </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const boardEl=$('board');
+const animals=[
+ ['tiger','🐯','호랑이','orange'],['lion','🦁','사자','gold'],['panda','🐼','판다','black'],['fox','🦊','여우','orange'],
+ ['rabbit','🐰','토끼','pink'],['bear','🐻','곰','brown'],['koala','🐨','코알라','gray'],['monkey','🐵','원숭이','brown'],
+ ['pig','🐷','돼지','pink'],['cow','🐮','소','black'],['dog','🐶','강아지','brown'],['cat','🐱','고양이','orange'],
+ ['mouse','🐭','생쥐','gray'],['hamster','🐹','햄스터','brown'],['frog','🐸','개구리','green'],['turtle','🐢','거북이','green'],
+ ['crocodile','🐊','악어','green'],['snake','🐍','뱀','green'],['dragon','🐉','용','green'],['dinosaur','🦖','공룡','green'],
+ ['whale','🐳','고래','blue'],['dolphin','🐬','돌고래','blue'],['shark','🦈','상어','blue'],['octopus','🐙','문어','pink'],
+ ['crab','🦀','게','red'],['squid','🦑','오징어','red'],['fish','🐟','물고기','blue'],['puffer','🐡','복어','yellow'],
+ ['penguin','🐧','펭귄','blue'],['duck','🦆','오리','green'],['chicken','🐔','닭','gold'],['eagle','🦅','독수리','brown'],
+ ['owl','🦉','부엉이','brown'],['parrot','🦜','앵무새','green'],['butterfly','🦋','나비','purple'],['bee','🐝','꿀벌','gold']
+];
+let tiles=[],selected=null,score=0,combo=0,matched=0,seconds=0,timer=null,undoStack=[],soundOn=true,busy=false,stage=1,toastTimer=null,hintKeys=[];
+let best=Number(localStorage.getItem('mahjongPairBest')||0);
+$('bestScore').textContent=best.toLocaleString('ko-KR');
+function randShuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function face(id,main,sub,matchKey,color){return {id,main,sub,matchKey,color,type:'animal'};}
+function makePairUnits(){
+ // 동물 36종 × 각 4장 = 144장. 각 동물의 두 짝을 무작위 순서로 배치합니다.
+ const pairs=[];
+ for(const [id,emoji,name,color] of animals){
+  const f=face(id,emoji,name,id,color);
+  pairs.push([f,f],[f,f]);
+ }
+ return randShuffle(pairs);
+}
+function activeHas(p,key){return p.some(t=>t.key===key);}
+function randomRemovalOrder(p){
+ // 매번 서로 다른 열린 위치 두 곳을 무작위로 골라 제거 순서를 만듭니다.
+ // 마지막까지 짝을 제거할 수 있는 순서가 나올 때까지 새로 시도합니다.
+ const keyAt=(x,y,z)=>`${x}-${y}-${z}`;
+ for(let attempt=0;attempt<40;attempt++){
+  const active=new Set(p.map(t=>t.key)),order=[];
+  while(active.size){
+   const open=p.filter(t=>{
+    if(!active.has(t.key))return false;
+    const covered=active.has(keyAt(t.x,t.y,t.z+1));
+    const left=active.has(keyAt(t.x-1,t.y,t.z));
+    const right=active.has(keyAt(t.x+1,t.y,t.z));
+    return !covered&&(!left||!right);
+   });
+   if(open.length<2)break;
+   const firstIndex=Math.floor(Math.random()*open.length);
+   const first=open.splice(firstIndex,1)[0];
+   const second=open[Math.floor(Math.random()*open.length)];
+   order.push([first,second]);
+   active.delete(first.key);active.delete(second.key);
+  }
+  if(active.size===0)return order;
+ }
+ // 극히 드문 경우를 위한 안전한 기본 순서. 진행 중인 판에도 적용되도록 남은 패만 추립니다.
+ const byKey=new Map(p.map(t=>[t.key,t])),sequence=[];
+ for(let y=1;y<=6;y++)for(let i=0;i<4;i++)sequence.push(byKey.get(`${2+i}-${y}-1`),byKey.get(`${9-i}-${y}-1`));
+ for(let y=0;y<8;y++)for(let i=0;i<6;i++)sequence.push(byKey.get(`${i}-${y}-0`),byKey.get(`${11-i}-${y}-0`));
+ const remaining=sequence.filter(t=>t&&activeHas(p,t.key));
+ const fallback=[];
+ for(let i=0;i+1<remaining.length;i+=2)fallback.push([remaining[i],remaining[i+1]]);
+ return fallback;
+}
+function makeLayout(){
+ const p=[];
+ // 아래층 12×8 = 96장
+ for(let y=0;y<8;y++)for(let x=0;x<12;x++)p.push({x,y,z:0,key:`${x}-${y}-0`,face:null,removed:false});
+ // 중앙 윗층 8×6 = 48장
+ for(let y=1;y<=6;y++)for(let x=2;x<=9;x++)p.push({x,y,z:1,key:`${x}-${y}-1`,face:null,removed:false});
+ // 시작할 때마다 무작위로 짝 위치를 정하되, 완성 가능한 제거 순서를 보장합니다.
+ const order=randomRemovalOrder(p),pairs=makePairUnits();
+ order.forEach((pair,i)=>{pair[0].face=pairs[i][0];pair[1].face=pairs[i][1];});
+ return p;
+}
+function isFree(t){
+ if(t.removed)return false;
+ const same=tiles.filter(q=>!q.removed&&q.z===t.z&&q.y===t.y);
+ const covered=tiles.some(q=>!q.removed&&q.z>t.z&&q.x===t.x&&q.y===t.y);
+ const left=same.some(q=>q.x===t.x-1),right=same.some(q=>q.x===t.x+1);
+ return !covered&&(!left||!right);
+}
+function freeTiles(){return tiles.filter(isFree);}
+function tileHTML(f){
+ const cls=`tile ${f.color} ${f.type==='special'?'special':''}`;
+ return `<span class="face">${f.main}</span><span class="sub">${f.sub}</span>`;
+}
+function render(){
+ boardEl.innerHTML='';
+ const ordered=tiles.filter(t=>!t.removed).sort((a,b)=>a.z-b.z||a.y-b.y||a.x-b.x);
+ for(const t of ordered){
+  const free=isFree(t),el=document.createElement('button');
+  el.type='button';el.className=`tile ${free?'free':'blocked'} ${selected===t.key?'selected':''} ${hintKeys.includes(t.key)?'hinted':''} ${t.face.color}`;
+  if(t.face.type==='special')el.classList.add('special');
+  el.style.left=`calc(var(--tw) * ${t.x} + ${t.z?5:0}px)`;
+  el.style.top=`calc(var(--th) * ${t.y} + ${t.z?-7:0}px)`;
+  el.style.zIndex=String(t.z*100+t.y*12+t.x);
+  el.dataset.key=t.key;el.innerHTML=tileHTML(t.face);
+  el.setAttribute('aria-label',`${t.face.sub} ${t.face.main}${free?' 선택 가능':' 선택 불가'}`);
+  el.addEventListener('click',()=>selectTile(t));boardEl.appendChild(el);
+ }
+ $('score').textContent=score.toLocaleString('ko-KR');
+ $('remaining').innerHTML=`${144-matched*2} <small>장</small>`;
+ $('combo').innerHTML=`${combo} <small>연속</small>`;
+ $('progressText').textContent=`${Math.round(matched/72*100)}%`;
+ $('progressBar').style.width=`${matched/72*100}%`;
+ $('bonusText').textContent=`+${Math.max(0,combo-1)*20}`;
+ $('undoBtn').disabled=undoStack.length===0||busy;
+}
+function tone(freq=620,duration=.08,kind='sine',volume=.045){if(!soundOn)return;try{const ctx=tone.ctx||(tone.ctx=new (window.AudioContext||window.webkitAudioContext)());const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=kind;osc.frequency.value=freq;gain.gain.setValueAtTime(volume,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+duration);osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+duration);}catch(e){}}
+function showToast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),1900);}
+function selectTile(t){
+ if(busy||t.removed)return;
+ if(!isFree(t)){tone(190,.06,'square',.025);showToast('좌우 한쪽이 열려 있고 위에 패가 없어야 해요.');return;}
+ hintKeys=[];
+ if(!selected){selected=t.key;tone(480,.045);render();return;}
+ if(selected===t.key){selected=null;render();return;}
+ const a=tiles.find(q=>q.key===selected);const b=t;
+ if(a.face.matchKey===b.face.matchKey){
+  undoStack.push({keys:[a.key,b.key],score,combo,matched});
+  a.removed=true;b.removed=true;selected=null;matched++;combo++;
+  const bonus=100+Math.min(combo-1,10)*20+(a.face.type==='special'?80:0);
+  score+=bonus;tone(690,.07);setTimeout(()=>tone(880,.08),55);
+  updateBest();render();showToast(`${a.face.sub} 짝 맞춤! +${bonus}점${combo>=3?' · '+combo+'콤보!':''}`);
+  if(matched===72)setTimeout(showWin,350);
+  else if(!hasAnyMatch())setTimeout(()=>showToast('짝이 보이지 않아요. 패 섞기를 눌러보세요.'),300);
+ }else{
+  busy=true;const old=selected;selected=t.key;render();tone(170,.12,'triangle',.035);
+  showToast('서로 다른 패예요. 다시 찾아보세요.');
+  setTimeout(()=>{selected=null;busy=false;render();},520);
+ }
+}
+function hasAnyMatch(){const f=freeTiles();for(let i=0;i<f.length;i++)for(let j=i+1;j<f.length;j++)if(f[i].face.matchKey===f[j].face.matchKey)return true;return false;}
+function hint(){if(busy)return;const f=freeTiles();let pair=null;outer:for(let i=0;i<f.length;i++)for(let j=i+1;j<f.length;j++)if(f[i].face.matchKey===f[j].face.matchKey){pair=[f[i],f[j]];break outer;}if(!pair){showToast('지금 선택 가능한 짝이 없어요. 패 섞기를 눌러주세요.');return;}selected=null;hintKeys=pair.map(t=>t.key);score=Math.max(0,score-15);render();showToast('초록빛으로 표시된 패 두 개를 맞춰보세요. (-15점)');tone(740,.1,'sine');setTimeout(()=>{hintKeys=[];render();},1500);}
+function undo(){if(!undoStack.length||busy)return;const last=undoStack.pop();for(const key of last.keys){const t=tiles.find(q=>q.key===key);if(t)t.removed=false;}score=last.score;combo=last.combo;matched=last.matched;selected=null;hintKeys=[];render();tone(380,.08);showToast('마지막 짝맞추기를 되돌렸어요.');}
+function shuffleRemaining(){
+ if(busy)return;const active=tiles.filter(t=>!t.removed);if(active.length<2)return;
+ const groups=new Map();
+ for(const t of active){const key=t.face.matchKey;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(t.face);}
+ const pairs=[];
+ for(const list of groups.values()){
+  randShuffle(list);
+  for(let i=0;i+1<list.length;i+=2)pairs.push([list[i],list[i+1]]);
+ }
+ const order=randomRemovalOrder(active);
+ if(order.length!==pairs.length){showToast('다시 섞지 못했어요. 새 게임을 시작해 주세요.');return;}
+ randShuffle(pairs);
+ order.forEach((pair,i)=>{pair[0].face=pairs[i][0];pair[1].face=pairs[i][1];});
+ undoStack=[];selected=null;hintKeys=[];combo=0;score=Math.max(0,score-50);render();tone(300,.12,'triangle');setTimeout(()=>tone(460,.14,'triangle'),100);showToast('남은 동물 패를 무작위로 다시 섞었어요. (-50점)');
+}
+function updateBest(){if(score>best){best=score;localStorage.setItem('mahjongPairBest',String(best));$('bestScore').textContent=best.toLocaleString('ko-KR');}}
+function formatTime(n){return `${String(Math.floor(n/60)).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`;}
+function startTimer(){clearInterval(timer);timer=setInterval(()=>{seconds++;$('timer').textContent=formatTime(seconds);},1000);}
+function newGame(nextStage=false){if(!nextStage&&matched>0&&!confirm('현재 게임을 끝내고 새로 시작할까요?'))return;stage=nextStage?stage+1:1;tiles=makeLayout();selected=null;score=0;combo=0;matched=0;seconds=0;undoStack=[];hintKeys=[];busy=false;$('timer').textContent='00:00';$('stageTitle').textContent=`${stage}단계 · ${['숲속 동물 마을','바닷속 친구들','초원의 동물 왕국','신비한 정글'][(stage-1)%4]}`;render();startTimer();if(nextStage)showToast(`새 동물 패를 무작위로 섞었어요! ${stage}단계 시작!`);}
+function showModal(icon,title,body,buttons){$('modal').innerHTML=`<div class="big">${icon}</div><h2>${title}</h2><p>${body}</p><div class="modal-actions">${buttons}</div>`;$('overlay').classList.add('show');}
+function hideModal(){$('overlay').classList.remove('show');}
+function showWin(){clearInterval(timer);updateBest();tone(620,.15);setTimeout(()=>tone(790,.18),150);setTimeout(()=>tone(980,.25),300);showModal('🏆','완벽한 짝맞추기!',`모든 패를 제거했어요.<br><b>${score.toLocaleString('ko-KR')}점</b> · ${formatTime(seconds)} · 최고 콤보 ${combo}연속<br>다음 단계에서 새로운 패 배치에 도전하세요.`,`<button class="action" id="closeModal">닫기</button><button class="action primary" id="nextStage">다음 스테이지 →</button>`);$('closeModal').onclick=hideModal;$('nextStage').onclick=()=>{hideModal();newGame(true);};}
+function showHelp(){showModal('🐾','게임 방법',`<b>같은 동물 그림과 이름이 있는 패 2장을 찾아 누르면 제거됩니다.</b><div class="help-grid"><div class="help-item"><b>① 선택 조건</b>위에 패가 없고 왼쪽이나 오른쪽 한쪽이 비어 있어야 합니다.</div><div class="help-item"><b>② 짝 맞추기</b>호랑이는 호랑이끼리, 토끼는 토끼끼리 맞춥니다.</div><div class="help-item"><b>③ 보너스</b>연속으로 맞추면 콤보 점수가 올라갑니다.</div><div class="help-item"><b>④ 무작위 시작</b>새 게임을 시작할 때마다 동물 패가 처음부터 무작위로 섞입니다.</div></div><br>힌트는 15점, 패 섞기는 50점이 차감됩니다. 되돌리기는 마지막 제거 1회를 복구합니다.`,`<button class="action primary" id="helpOk">확인</button>`);$('helpOk').onclick=hideModal;}
+$('hintBtn').addEventListener('click',hint);$('undoBtn').addEventListener('click',undo);$('shuffleBtn').addEventListener('click',shuffleRemaining);$('newBtn').addEventListener('click',()=>newGame(false));$('helpBtn').addEventListener('click',showHelp);$('soundBtn').addEventListener('click',()=>{soundOn=!soundOn;$('soundBtn').textContent=soundOn?'🔊':'🔇';showToast(soundOn?'효과음을 켰어요.':'효과음을 껐어요.');if(soundOn)tone(620,.08);});
+document.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='h'){e.preventDefault();hint();}else if(e.key.toLowerCase()==='u'){e.preventDefault();undo();}else if(e.key==='Escape')hideModal();});
+newGame(false);stage=1;$('stageTitle').textContent='1단계 · 숲속 동물 마을';
+})();
+</script>
+</body>
+</html>
